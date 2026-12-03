@@ -1,0 +1,41 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Compilar debug y release
+        run: gradle assembleDebug assembleRelease --no-daemon --stacktrace
+
+      - name: Renombrar APKs
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk dist/Nocta-debug.apk
+          cp app/build/outputs/apk/release/app-release.apk dist/Nocta-release.apk
+
+      - name: Subir APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nocta-APK
+          path: dist/*.apk
+          if-no-files-found: error
