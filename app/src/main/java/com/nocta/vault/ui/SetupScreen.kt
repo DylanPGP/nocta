@@ -80,6 +80,29 @@ fun SetupScreen(vm: VaultViewModel) {
         else -> true
     }
 
+    fun advance() {
+        if (step == 0) {
+            step = 1
+        } else if (step == 1) {
+            step = 2
+        } else if (step == 2) {
+            vm.createVault(pass.toCharArray()) { key ->
+                pass = ""
+                confirm = ""
+                if (wantBio && activity != null) {
+                    Biometrics.enroll(activity, vm.store, key) { _ ->
+                        vm.syncBiometric()
+                        step = 3
+                    }
+                } else {
+                    step = 3
+                }
+            }
+        } else {
+            vm.enterVault()
+        }
+    }
+
     BackHandler(enabled = step in 1..2) { step -= 1 }
 
     Box(Modifier.fillMaxSize()) {
@@ -121,25 +144,7 @@ fun SetupScreen(vm: VaultViewModel) {
                     Spacer(Modifier.width(8.dp))
                 }
                 Button(
-                    onClick = {
-                        when (step) {
-                            0 -> step = 1
-                            1 -> step = 2
-                            2 -> vm.createVault(pass.toCharArray()) { key ->
-                                pass = ""
-                                confirm = ""
-                                if (wantBio && activity != null) {
-                                    Biometrics.enroll(activity, vm.store, key) { ok ->
-                                        vm.syncBiometric()
-                                        step = 3
-                                    }
-                                } else {
-                                    step = 3
-                                }
-                            }
-                            else -> vm.enterVault()
-                        }
-                    },
+                    onClick = { advance() },
                     enabled = canContinue && !vm.busy,
                     modifier = Modifier.weight(1f).height(56.dp),
                 ) {

@@ -25,7 +25,25 @@ jobs:
           gradle-version: "8.9"
 
       - name: Compilar debug y release
-        run: gradle assembleDebug assembleRelease --no-daemon --stacktrace
+        run: |
+          set -o pipefail
+          gradle assembleDebug assembleRelease --no-daemon --console=plain 2>&1 | tee build.log
+
+      - name: Mostrar errores de compilacion
+        if: failure()
+        run: |
+          echo "===== ERRORES (líneas e:) ====="
+          grep -E "^e: " build.log || true
+          echo "===== RESUMEN ====="
+          grep -A8 "What went wrong" build.log || true
+          { echo '### Errores de compilación'; echo '```'; grep -E "^e: " build.log | head -60; echo '```'; } >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Subir log si falla
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
 
       - name: Renombrar APKs
         run: |
