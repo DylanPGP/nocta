@@ -78,9 +78,9 @@ fun SettingsScreen(vm: VaultViewModel) {
             Staggered(0) { SectionTitle("Apariencia") }
             Staggered(1) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    ThemeChoice("Sistema", Icons.Rounded.BrightnessAuto, vm.themeMode == 0, { vm.setThemeMode(0) }, Modifier.weight(1f))
-                    ThemeChoice("Claro", Icons.Rounded.LightMode, vm.themeMode == 1, { vm.setThemeMode(1) }, Modifier.weight(1f))
-                    ThemeChoice("Oscuro", Icons.Rounded.DarkMode, vm.themeMode == 2, { vm.setThemeMode(2) }, Modifier.weight(1f))
+                    ThemeChoice("Sistema", Icons.Rounded.BrightnessAuto, vm.themeMode == 0, { vm.updateThemeMode(0) }, Modifier.weight(1f))
+                    ThemeChoice("Claro", Icons.Rounded.LightMode, vm.themeMode == 1, { vm.updateThemeMode(1) }, Modifier.weight(1f))
+                    ThemeChoice("Oscuro", Icons.Rounded.DarkMode, vm.themeMode == 2, { vm.updateThemeMode(2) }, Modifier.weight(1f))
                 }
             }
             if (Build.VERSION.SDK_INT >= 31) {
@@ -88,7 +88,7 @@ fun SettingsScreen(vm: VaultViewModel) {
                     SwitchRow(
                         Icons.Rounded.Palette, "Colores dinámicos", "Usa los colores de tu fondo de pantalla",
                         vm.dynamicColor,
-                    ) { vm.setDynamicColor(it) }
+                    ) { vm.updateDynamicColor(it) }
                 }
             }
             Staggered(3) { SectionTitle("Seguridad") }

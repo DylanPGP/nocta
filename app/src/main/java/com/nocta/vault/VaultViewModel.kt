@@ -116,12 +116,12 @@ class VaultViewModel(app: Application) : AndroidViewModel(app) {
         entries.firstOrNull { it.id == id }?.let { upsert(it.copy(favorite = !it.favorite)) }
     }
 
-    fun setThemeMode(mode: Int) {
+    fun updateThemeMode(mode: Int) {
         themeMode = mode
         store.themeMode = mode
     }
 
-    fun setDynamicColor(on: Boolean) {
+    fun updateDynamicColor(on: Boolean) {
         dynamicColor = on
         store.dynamicColor = on
     }
